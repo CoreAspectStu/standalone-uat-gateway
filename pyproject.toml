@@ -1,0 +1,125 @@
+[project]
+name = "uat-gateway"
+version = "1.0.0"
+description = "Visual browser testing platform - The missing layer between API tests and human QA"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Stu@Core-Control", email = "stu@coreaspectai.com"}
+]
+keywords = ["testing", "uat", "playwright", "browser-automation", "visual-testing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+]
+
+dependencies = [
+    # Web Framework
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "httpx>=0.24.0",  # For async HTTP requests and callbacks
+
+    # Database
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    "psycopg2-binary>=2.9.0",  # PostgreSQL driver (fallback to sqlite for local)
+
+    # Validation & Configuration
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "python-multipart",
+
+    # Playwright (Browser Automation)
+    "playwright>=1.40.0",
+
+    # Caching
+    "redis>=5.0.0",
+
+    # CLI
+    "click>=8.0.0",
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+    "xmltodict>=0.13.0",
+
+    # Monitoring (Epic 6)
+    "prometheus-client>=0.19.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.0.0",
+    "httpx>=0.24.0",  # For testing async endpoints
+
+    # Code Quality
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+
+    # Type stubs
+    "types-redis",
+    "types-PyYAML",
+]
+
+[project.scripts]
+uat-gateway = "uat_gateway.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+include = [
+    "uat_gateway/**/*.py",
+    "uat_gateway/**/*.toml",
+    "README.md",
+    "LICENSE",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/uat_gateway",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]  # Line too long (handled by black)
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+python_classes = ["Test*"]
+addopts = "-v --cov=uat_gateway --cov-report=term-missing --cov-report=html"
+
+[tool.coverage.run]
+source = ["uat_gateway"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+]

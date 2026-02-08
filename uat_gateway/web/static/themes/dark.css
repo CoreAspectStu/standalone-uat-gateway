@@ -1,0 +1,78 @@
+/*
+ * UAT Gateway - Dark Theme
+ * Epic 7 - Story 7.2: Dark Mode Support
+ */
+
+:root {
+    /* Dark theme colors override */
+    --color-white: #171717;
+    --color-black: #ffffff;
+    --color-gray-50: #0a0a0a;
+    --color-gray-100: #171717;
+    --color-gray-200: #262626;
+    --color-gray-300: #404040;
+    --color-gray-400: #525252;
+    --color-gray-500: #737373;
+    --color-gray-600: #a3a3a3;
+    --color-gray-700: #d4d4d4;
+    --color-gray-800: #e5e5e5;
+    --color-gray-900: #fafafa;
+
+    /* Inverted border color for dark mode */
+    --border-color: var(--color-black);
+
+    /* Shadow in dark mode */
+    --shadow-color: rgba(255, 255, 255, 0.2);
+
+    /* Brand colors adjusted for dark mode */
+    --color-primary: #3b82f6;
+    --color-primary-hover: #2563eb;
+
+    /* Background colors */
+    --color-success-bg: #166534;
+    --color-error-bg: #991b1b;
+    --color-warning-bg: #92400e;
+    --color-info-bg: #1e40af;
+}
+
+body[data-theme="dark"] {
+    background-color: var(--color-gray-50);
+    color: var(--color-gray-800);
+}
+
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .header,
+body[data-theme="dark"] .project-card,
+body[data-theme="dark"] .test-run-card,
+body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .chart-card,
+body[data-theme="dark"] .settings-section,
+body[data-theme="dark"] .modal,
+body[data-theme="dark"] .search-bar,
+body[data-theme="dark"] .toast {
+    background-color: var(--color-gray-100);
+}
+
+body[data-theme="dark"] .nav-item.active {
+    background-color: var(--color-primary);
+}
+
+body[data-theme="dark"] input,
+body[data-theme="dark"] textarea,
+body[data-theme="dark"] select {
+    background-color: var(--color-gray-50);
+    color: var(--color-gray-700);
+}
+
+body[data-theme="dark"] .chart-placeholder {
+    background-color: var(--color-gray-200);
+    border-color: var(--color-gray-300);
+}
+
+body[data-theme="dark"] .theme-toggle:hover {
+    background-color: var(--color-gray-200);
+}
+
+body[data-theme="dark"] .modal-overlay {
+    background-color: rgba(0, 0, 0, 0.7);
+}

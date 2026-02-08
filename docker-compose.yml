@@ -1,0 +1,83 @@
+# UAT Gateway Docker Compose Configuration
+# Quick start: docker-compose up -d
+
+services:
+  # UAT Gateway Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: uat-gateway
+    ports:
+      - "8889:8889"
+    environment:
+      - DATABASE_URL=postgresql://uat:uat_password@postgres:5432/uat_gateway
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=development
+      - LOG_LEVEL=INFO
+      - PLAYWRIGHT_HEADLESS=true
+    volumes:
+      - ./screenshots:/app/screenshots
+      - ./tests:/app/tests:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8889/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - uat-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: uat-postgres
+    environment:
+      - POSTGRES_DB=uat_gateway
+      - POSTGRES_USER=uat
+      - POSTGRES_PASSWORD=uat_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uat -d uat_gateway"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - uat-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: uat-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - uat-network
+
+networks:
+  uat-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
